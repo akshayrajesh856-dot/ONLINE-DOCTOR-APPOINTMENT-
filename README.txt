@@ -36,6 +36,8 @@ Stores appointment details
 Links patient and doctor information
 
 Prevents data inconsistency using structured database design
+4. appointment deletion also can be possible in this project
+
 
 DATABASE DESIGN
 Table: appointments
@@ -104,5 +106,6 @@ CONCLUSION
 This project successfully demonstrates the use of MySQL with Node.js to manage doctor appointment data using a relational database approach. It provides a simple and effective solution for booking and viewing appointments while reinforcing core DBMS and full-stack development concepts.
 
 👨‍💻 Developed By
+
 
 Akshay Rajesh
