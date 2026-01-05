@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Appointment Booking</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #56ab2f, #a8e063);
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c7a7b;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    input, select, button {
+      padding: 12px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #2c7a7b;
+      color: white;
+      border: none;
+      cursor: pointer;
+      grid-column: 1 / -1;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #2c7a7b;
+      color: white;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🩺 Doctor Appointment Booking</h1>
+
+  <form id="appointmentForm">
+    <input type="text" id="name" placeholder="Patient Name" required>
+
+    <select id="doctor" required>
+      <option value="">Select Doctor</option>
+      <option value="Dr. Smith (Cardiologist)">🫀 Dr. Smith – Cardiologist</option>
+      <option value="Dr. Anjali (Dermatologist)">🧴 Dr. Anjali – Dermatologist</option>
+      <option value="Dr. Kumar (Orthopedic)">🦴 Dr. Kumar – Orthopedic</option>
+      <option value="Dr. Meera (Pediatrician)">👶 Dr. Meera – Pediatrician</option>
+    </select>
+
+    <input type="date" id="date" required>
+
+    <select id="time" required>
+      <option value="">Select Time</option>
+      <option value="09:00 AM">09:00 AM</option>
+      <option value="10:30 AM">10:30 AM</option>
+      <option value="12:00 PM">12:00 PM</option>
+      <option value="03:00 PM">03:00 PM</option>
+      <option value="05:00 PM">05:00 PM</option>
+    </select>
+
+    <button type="submit">Book Appointment</button>
+  </form>
+
+  <table id="appointmentTable">
+    <tr>
+      <th>Patient</th>
+      <th>Doctor</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>Action</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+  async function loadAppointments() {
+    const res = await fetch("http://localhost:3000/appointments");
+    const data = await res.json();
+
+    const table = document.getElementById("appointmentTable");
+    table.innerHTML = `
+      <tr>
+        <th>Patient</th>
+        <th>Doctor</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Action</th>
+      </tr>
+    `;
+
+    data.forEach(a => {
+      const row = table.insertRow();
+      row.insertCell(0).innerText = a.patientName;
+      row.insertCell(1).innerText = a.doctorName;
+      row.insertCell(2).innerText = a.date;
+      row.insertCell(3).innerText = a.time;
+
+      const delCell = row.insertCell(4);
+      const btn = document.createElement("button");
+      btn.innerText = "Delete";
+      btn.className = "delete-btn";
+      btn.onclick = () => deleteAppointment(a.id);
+      delCell.appendChild(btn);
+    });
+  }
+
+  async function deleteAppointment(id) {
+    if (!confirm("Delete this appointment?")) return;
+
+    await fetch(`http://localhost:3000/appointments/${id}`, {
+      method: "DELETE"
+    });
+
+    loadAppointments();
+  }
+
+  document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const appointment = {
+      patientName: document.getElementById("name").value,
+      doctorName: document.getElementById("doctor").value,
+      date: document.getElementById("date").value,
+      time: document.getElementById("time").value
+    };
+
+    await fetch("http://localhost:3000/book", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appointment)
+    });
+
+    alert("Appointment booked");
+    document.getElementById("appointmentForm").reset();
+    loadAppointments();
+  });
+
+  loadAppointments();
+</script>
+
+</body>
+</html>
+
